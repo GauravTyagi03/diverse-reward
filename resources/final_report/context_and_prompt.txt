@@ -1,0 +1,93 @@
+ok so now, for this assignment, I need to put together a final project report. I have sections from a project proposal and
+a project progress report. some information from these sections may be out of date, but it is a useful starting place. The template for the final report sections is in 
+final_report_template.tex. In addition, I want to provide more specific information about my results for you to use. it will be important to include some results table. 
+please use the data I provide below. don't be afraid to put a clear [TODO] for any information you don't have enough context for and want me to fill out. or if you have any doubt about
+the truth of some section, add a [VERIFY] tag that I will go back and check afterwards
+
+your task will be to use the information that I provide here, as well as any context from the codebase, as well as the proposal/progress report sections to write a final report
+please put this in a final_report.tex file. 
+
+I have tested 6 different combinations for my ablation. They are:
+1. qwen3-8B with regular GRPO (lambda=0)
+2. qwen3-8B with diversity incentivized grpo (lambda=1)
+3. qwen3-8B with no fine tuning
+trials 4-6 were the same setup, using qwen3-8B-base
+
+With regard to dataset, I generated it like described in the experiments section, but ran multiple epochs (8) over the test data to increase
+the total training time. 
+
+The results are below:
+
+qwen3-8B with regular GRPO:
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━┓
+┃ Metric                         ┃ Value    ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━┩
+│ eval/avg_symbolic_div          │ 0.269753 │
+│ eval/k                         │ 8        │
+│ eval/n_test                    │ 405      │
+│ eval/pass_at_1                 │ 0.439877 │
+│ eval/pass_at_k                 │ 0.847901 │
+│ eval/unique_correct_at_k       │ 1.220123 │
+└────────────────────────────────┴──────────┘
+
+
+qwen3-8B-Base with regular GRPO           
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━┓
+┃ Metric                         ┃ Value    ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━┩
+│ eval/avg_symbolic_div          │ 0.272346 │
+│ eval/k                         │ 8        │
+│ eval/n_test                    │ 405      │
+│ eval/pass_at_1                 │ 0.41975 │
+│ eval/pass_at_k                 │ 0.810247 │
+│ eval/unique_correct_at_k       │ 1.204938 │
+└────────────────────────────────┴──────────┘
+
+qwen3-8B with diversity incentivized GRPO:          
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━┓
+┃ Metric                         ┃ Value    ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━┩
+│ eval/avg_symbolic_div          │ 0.412346 │
+│ eval/k                         │ 8        │
+│ eval/n_test                    │ 405      │
+│ eval/pass_at_1                 │ 0.417284 │
+│ eval/pass_at_k                 │ 0.780247 │
+│ eval/unique_correct_at_k       │ 1.404938 │
+└────────────────────────────────┴──────────┘
+
+qwen3-8B-Base with diversity incentivized GRPO     
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━┓
+┃ Metric                         ┃ Value    ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━┩
+│ eval/avg_symbolic_div          │ 0.437037 │
+│ eval/k                         │ 8        │
+│ eval/n_test                    │ 405      │
+│ eval/pass_at_1                 │ 0.401852 │
+│ eval/pass_at_k                 │ 0.771605 │
+│ eval/unique_correct_at_k       │ 1.431218 │
+└────────────────────────────────┴──────────┘
+
+qwen3-8B no fine-tuning:     
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━┓
+┃ Metric                         ┃ Value    ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━┩
+│ eval/avg_symbolic_div          │ 0.309877 │
+│ eval/k                         │ 8        │
+│ eval/n_test                    │ 405      │
+│ eval/pass_at_1                 │ 0.295062 │
+│ eval/pass_at_k                 │ 0.592716 │
+│ eval/unique_correct_at_k       │ 1.026831 │
+└────────────────────────────────┴──────────┘
+
+qwen3-8B-Base no fine-tuning:           
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━┓
+┃ Metric                         ┃ Value    ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━┩
+│ eval/avg_symbolic_div          │ 0.280123 │
+│ eval/k                         │ 8        │
+│ eval/n_test                    │ 405      │
+│ eval/pass_at_1                 │ 0.250494 │
+│ eval/pass_at_k                 │ 0.575556 │
+│ eval/unique_correct_at_k       │ 0.930416 │
+└────────────────────────────────┴──────────┘
+

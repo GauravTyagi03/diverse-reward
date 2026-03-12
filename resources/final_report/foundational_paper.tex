@@ -1,0 +1,49 @@
+\section{Foundational Paper}
+\paragraph{Background.}The foundational text which I'm basing my project on is Diversity-Incentivized Exploration for Versatile Reasoning (DIVER) published as a preprint by Hu et al. in 2025 for submission to ICLR 2026. The paper addresses the fundamental "exploration-exploitation" trade-off in Reinforcement Learning with Verifiable Rewards (RLVR) for Large Language Models (LLMs). The authors argue that unlike traditional RL environments with small state spaces, LLM reasoning tasks involve high dimensional spaces that grow exponentially with sequence length. When attempting to reward good behavior in LLMs with RL, there are vast distances between good solutions, leading to “reward deserts”. These are huge areas of the state space that don’t receive meaningful feedback \cite{Haarnoja17}.
+
+Because of this, the paper argues that these models suffer from a lack of feedback and get stuck in locally optimal solutions, which models proceed to exploit, ultimately reducing reasoning capabilities. Related works on this subject offer solutions such as branching on high entropy tokens and increasing uncertainty in action selection \cite{yao2025} \cite{liu2025}. While these methods do help policies escape local optima and improve training, they do not significantly affect the diversity of reasoning pathways. DIVER argues that, in order to discover novel reasoning pathways, algorithms should focus on a global level diversity.
+
+
+\paragraph{Summary of contributions.}
+The primary contribution of DIVER is a framework that incorporates global sequence-level diversity as an intrinsic reward in the GRPO RL process. Specific contributions include:
+
+New Diversity Metrics: The introduction of two specific metrics to quantify reasoning diversity: Textual Diversity (TD), based on inverse BLEU scores, and Equational Diversity (ED), which measures unique mathematical formulas across a group of responses. Both metrics are shown below. 
+
+Textual Diversity: For each candidate response oi
+in the group {$o_1$, ..., $o_G$}, we calculate its BLEU similarity to every
+other response and derive its TD within the group as 
+\[
+TD(o_i) = \frac{1}{G-1} \sum_{j \in [G] \setminus \{i\}} \left( 1 - \text{BLEU}(o_i, o_j) \right)
+\]
+
+Equational Diversity: Let $F(o_i)$ denote the set of formulas extracted from response $o_i$, and $F_−i$ denote the set of formulas collected from other responses in the same group as
+\[
+\mathcal{F}_{-i} = \left[ \bigcup_{j \in [G] \setminus \{i\}} F(o_j) \right], \quad [G] = \{1, \dots, G\}.
+\]
+Then, the per-response equational diversity is defined as the ratio of unique formulas in response $o_i$ to the total number of formulas it contains:
+\[
+ED(o_i) =
+\begin{cases}
+    \frac{\| F(o_i) \setminus F_{-i} \|}{\| F(o_i) \|} & \text{if } |F(o_i)| > 0, \\
+    0 & \text{otherwise}.
+\end{cases}
+\]
+
+Potential-Based Reward Shaping: A theoretical formulation that integrates diversity metrics into the reward function while guaranteeing "optimal policy invariance". This ensures that incentivizing exploration does not alter the true objective of the task (i.e., correctness).
+
+SOTA Performance Experimental results showing DIVER outperforms standard GRPO and entropy based baselines across six math benchmarks (including AIME and MATH-500). It demonstrates superior out-of-domain generalization, improving performance on tasks like ARC-c and GPQA.
+
+Pass@k Analysis: The paper provides empirical evidence that their method significantly improves the upper-bound reasoning capability (Pass@32), proving that DIVER effectively broadens the search scope without compromising single-attempt accuracy.
+
+\paragraph{Limitations and discussion.}
+While the paper presents strong results, it has several limitations worth discussing:
+
+Domain Specificity: The evaluation is strictly confined to the mathematics domain. While the authors claim the method is "versatile," the Equational Diversity (ED) metric is hard-coded for math problems. It is unclear if the Textual Diversity metric alone would be sufficient for domains like creative writing or code generation without domain-specific adjustments.
+
+Single-Turn Constraint: The current implementation is limited to single-turn RLVR. Real-world reasoning often requires multi-turn dialogue and iterative refinement, which this framework does not currently model.
+
+\paragraph{Why this paper?}
+My high level research topic for this project, global diversity and RLVR, was suggested by Chenglei. I chose this paper because it directly addresses that topic with an innovative and straightforward approach. Like this paper, my goal is to increase response diversity while preventing performance degradation. DIVER provides a concrete mathematical framework to build off of with my own diversity metric to solve a different RLVR problem. The “game of 24” is a perfect case study for this methodology given the time constraints of the class project. I’m particularly interested in this paper and the DIVER framework because I believe it can be used to solve a much broader range of problems. By using different diversity metrics, such as those comparing discrete algorithms/equations in proofs, this framework can be extended to other forms of math and verifiable reasoning.
+
+\paragraph{Wider research context.}
+Within the broader NLP field, this work attempts to improve reasoning capabilities on complex problems. It connects to the study of exploration in sparse-reward environments, a classic problem in Reinforcement Learning now being applied to Language Models \cite{Ladosz_2022}. By forcing the model to find different ways to express the same correct answer, DIVER implicitly encourages the model to learn more robust, abstract representations of the problem logic rather than overfitting to surface-level textual patterns.

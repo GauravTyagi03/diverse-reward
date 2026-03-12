@@ -1,0 +1,29 @@
+\section{Approach}
+\subsection{Task and Data Generation}
+The verifiable task we examine is the \textbf{Game of 48}: given five integers (1--13), the model must
+produce an arithmetic expression using each number exactly once with $+, -, *,
+/$ and parentheses that evaluates to 48. We generate a synthetic dataset by
+sampling hands and keeping only those with at least \textbf{8 structurally
+distinct valid solutions}, verified by a symbolic solver. The final split has
+5{,}000 train and 405 test problems. This approach is inspired by DIVER, a recent paper on diversity incentivized RLVR \cite{hu2025diversity}. My approach uses a novel diversity reward based on the mathematical uniqueness of response.  
+
+\subsection{Verification and Diversity}
+
+To evaluate correctness, we use a safe, AST-based symbolic checker. This tool parses the syntax, ensures the exact multiset of input numbers is used, and calculates the final value while catching illegal moves like division by zero. 
+
+Beyond just checking the math, we need to ensure our diversity metric doesn't simply reward trivial permutations (like swapping $A + B$ for $B + A$). To handle this, the symbolic checker canonicalizes the expressions by flattening associative chains and sorting the operands of commutative operators. Essentially, if two expressions boil down to the identical canonical form, they are treated as equivalent. We rely on this standardized form throughout the pipeline, using it both to filter the initial dataset and to calculate the diversity scores during training.
+
+\subsection{Diversity-Augmented GRPO}
+We fine-tune Qwen3-4B models with GRPO and add a structural diversity bonus to
+the reward:
+\begin{equation}
+  R(o_i) = c_i + \lambda \cdot c_i \cdot d_i
+  \label{eq:reward}
+\end{equation}
+\noindent where $c_i \in \{0,1\}$ is correctness and $d_i$ is the fraction of
+other rollouts in the group with a different canonical form. The $c_i$ gate
+prevents reward hacking by incorrect but diverse outputs. Advantages are
+computed against the standard instruction tuned model. 
+
+\subsection{Baselines}
+Our main baseline is the standard instruction tuned model, Qwen3-4B-Instruct-2507, tested on the same test dataset \cite{yang2025qwen3technicalreport}. For the final report, we also plan to measure our diversity augmented GRPO against a standard GRPO baseline $(\lambda = 0)$ with the same data, model and training setup. 

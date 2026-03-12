@@ -1,0 +1,57 @@
+\section{Experiments}
+\subsection{Data}
+We use the Game of 48 dataset described above: 5{,}000 training problems and
+405 test problems, with no overlap between splits. The Game of 48 generation code is a lightly modified version of the code in the SynLogic repository \cite{liu2025synlogic}. This repository has code to generate and verify examples in the analogous Game of 24. Note that the original intention for this dataset was to generate 500 test problems, but the generator was unable to locate more after 200000 iterations. This can be resolved by changing certain conditions, such as the minimum number of unique solutions or the target integer. Prompts ask the model to reason freely and output the final expression on an \texttt{Answer:} line.  
+
+\subsection{Evaluation Metrics}
+We sample $k=8$ responses per test problem and compute:
+\textbf{Pass@1}, \textbf{Pass@k}, \textbf{Unique Correct@k} (distinct canonical
+forms among correct solutions), and \textbf{Avg Symbolic Diversity} (mean
+pairwise fraction of correct solutions with different canonical forms).
+
+\subsection{Experimental Details}
+\noindent We perform all fine-tuning and evaluation runs using the Tinker framework with LoRA adapters \cite{tml2025tinker}. 
+\begin{table}[h]
+\centering
+\begin{tabular}{ll}
+\hline
+\textbf{Setting} & \textbf{Value} \\
+\hline
+Base model            & Qwen3-4B-Instruct-2507 \\
+Fine-tuning framework & Tinker (LoRA, rank 32) \\
+Training problems     & 5{,}000 \\
+Batch size ($P$)      & 64 \\
+Group size ($G$)      & 8 \\
+Learning rate         & $10^{-6}$ \\
+$\lambda$ (diversity run) & 0.5 \\
+Max tokens            & 1{,}024 \\
+Training steps        & ${\sim}78$ (1 epoch) \\
+\hline
+\end{tabular}
+\caption{Training configuration.}
+\label{tab:config}
+\end{table}
+
+The baseline is standard GRPO ($\lambda=0$) with identical configuration.
+
+\subsection{Results}
+\begin{table}[h]
+\centering
+\begin{tabular}{lccc}
+\hline
+\textbf{Metric} & \textbf{Baseline:} Qwen3-4B-Instruct-2507 & \textbf{Fine-tuned ($\lambda=0.5$)} & $\Delta$ \\
+\hline
+Pass@1                  & 0.343 & 0.314 & $-0.029$ \\
+Pass@k ($k=8$)          & 0.751 & 0.746 & $-0.005$ \\
+Unique Correct@k        & 1.301 & 1.279 & $-0.022$ \\
+Avg Symbolic Diversity  & 0.375 & 0.380 & $+0.005$ \\
+\hline
+\end{tabular}
+\caption{Evaluation results on 405 test problems with $k=8$ samples per
+problem.}
+\label{tab:results}
+\end{table}
+
+Current results show a small increase in symbolic diversity but slight drops
+in correctness and unique correct solutions. We expect more training steps and
+larger group sizes to provide a stronger diversity signal.
