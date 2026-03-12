@@ -1,3 +1,4 @@
+quick change check
 ok so now, for this assignment, I need to put together a final project report. I have sections from a project proposal and
 a project progress report. some information from these sections may be out of date, but it is a useful starting place. The template for the final report sections is in 
 final_report_template.tex. In addition, I want to provide more specific information about my results for you to use. it will be important to include some results table. 
